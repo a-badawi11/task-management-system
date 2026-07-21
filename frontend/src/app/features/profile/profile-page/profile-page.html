@@ -1,0 +1,172 @@
+<div class="container py-4" style="max-width: 44rem">
+  <h1 class="h3 mb-3">My Profile</h1>
+
+  @if (user(); as user) {
+    <div class="card mb-4">
+      <div class="card-header fw-semibold">
+        <i class="bi bi-person me-1" aria-hidden="true"></i>Personal information
+      </div>
+      <div class="card-body">
+        <dl class="row small mb-3">
+          <dt class="col-sm-3 text-muted">Username</dt>
+          <dd class="col-sm-9">{{ user.username }}</dd>
+          <dt class="col-sm-3 text-muted">Role</dt>
+          <dd class="col-sm-9 mb-0">{{ user.role === 'ADMIN' ? 'Admin' : 'User' }}</dd>
+        </dl>
+
+        @if (profileError(); as message) {
+          <div class="alert alert-danger py-2" role="alert">{{ message }}</div>
+        }
+        @if (profileSaved()) {
+          <div class="alert alert-success py-2" role="alert">Profile updated successfully.</div>
+        }
+
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+          <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input
+              type="text"
+              id="name"
+              class="form-control"
+              formControlName="name"
+              [class.is-invalid]="profileFieldInvalid('name')"
+            />
+            <div class="invalid-feedback">Name is required (max 100 characters).</div>
+          </div>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="email"
+              class="form-control"
+              formControlName="email"
+              [class.is-invalid]="profileFieldInvalid('email')"
+            />
+            <div class="invalid-feedback">A valid, unique email address is required.</div>
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="profileSaving()">
+            @if (profileSaving()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Save changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header fw-semibold">
+        <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Change password
+      </div>
+      <div class="card-body">
+        @if (passwordError(); as message) {
+          <div class="alert alert-danger py-2" role="alert">{{ message }}</div>
+        }
+        @if (passwordChanged()) {
+          <div class="alert alert-success py-2" role="alert">Password changed. Redirecting to sign in…</div>
+        }
+
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+          <div class="mb-3">
+            <label for="currentPassword" class="form-label">Current password</label>
+            <div class="input-group has-validation">
+              <input
+                [type]="passwordVisible('currentPassword') ? 'text' : 'password'"
+                id="currentPassword"
+                class="form-control"
+                formControlName="currentPassword"
+                [class.is-invalid]="passwordFieldInvalid('currentPassword')"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="togglePasswordVisibility('currentPassword')"
+                [attr.aria-label]="passwordVisible('currentPassword') ? 'Hide password' : 'Show password'"
+              >
+                <i
+                  class="bi"
+                  [class.bi-eye]="!passwordVisible('currentPassword')"
+                  [class.bi-eye-slash]="passwordVisible('currentPassword')"
+                  aria-hidden="true"
+                ></i>
+              </button>
+              <div class="invalid-feedback">Your current password is required.</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="newPassword" class="form-label">New password</label>
+            <div class="input-group has-validation">
+              <input
+                [type]="passwordVisible('newPassword') ? 'text' : 'password'"
+                id="newPassword"
+                class="form-control"
+                formControlName="newPassword"
+                [class.is-invalid]="passwordFieldInvalid('newPassword')"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="togglePasswordVisibility('newPassword')"
+                [attr.aria-label]="passwordVisible('newPassword') ? 'Hide password' : 'Show password'"
+              >
+                <i
+                  class="bi"
+                  [class.bi-eye]="!passwordVisible('newPassword')"
+                  [class.bi-eye-slash]="passwordVisible('newPassword')"
+                  aria-hidden="true"
+                ></i>
+              </button>
+              <div class="invalid-feedback">{{ passwordHint }}</div>
+            </div>
+            <div class="form-text">{{ passwordHint }}</div>
+          </div>
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label">Confirm new password</label>
+            <div class="input-group has-validation">
+              <input
+                [type]="passwordVisible('confirmPassword') ? 'text' : 'password'"
+                id="confirmPassword"
+                class="form-control"
+                formControlName="confirmPassword"
+                [class.is-invalid]="passwordFieldInvalid('confirmPassword') || passwordsMismatch()"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="togglePasswordVisibility('confirmPassword')"
+                [attr.aria-label]="passwordVisible('confirmPassword') ? 'Hide password' : 'Show password'"
+              >
+                <i
+                  class="bi"
+                  [class.bi-eye]="!passwordVisible('confirmPassword')"
+                  [class.bi-eye-slash]="passwordVisible('confirmPassword')"
+                  aria-hidden="true"
+                ></i>
+              </button>
+              <div class="invalid-feedback">
+                {{ passwordsMismatch() ? 'Passwords do not match.' : 'Please confirm the new password.' }}
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="passwordSaving()">
+            @if (passwordSaving()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Change password
+          </button>
+        </form>
+      </div>
+    </div>
+  } @else if (profileError(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  } @else {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading…</span>
+      </div>
+    </div>
+  }
+</div>

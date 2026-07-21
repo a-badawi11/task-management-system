@@ -1,0 +1,105 @@
+<div class="container py-4" style="max-width: 48rem">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a [routerLink]="backLink()">{{ auth.isAdmin() ? 'Tasks' : 'My Tasks' }}</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Task details</li>
+    </ol>
+  </nav>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading…</span>
+      </div>
+    </div>
+  } @else if (task(); as task) {
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <h1 class="h4 mb-1">{{ task.title }}</h1>
+            <app-status-badge [status]="task.status" />
+          </div>
+          @if (canUpdateStatus()) {
+            <div>
+              <label for="statusSelect" class="form-label small text-muted mb-1">Update status</label>
+              <select
+                id="statusSelect"
+                class="form-select form-select-sm"
+                [value]="task.status"
+                (change)="onStatusChange($event)"
+              >
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ statusLabels[status] }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+
+        @if (task.description) {
+          <p class="mt-3 mb-0" style="white-space: pre-line">{{ task.description }}</p>
+        } @else {
+          <p class="mt-3 mb-0 text-muted fst-italic">No description.</p>
+        }
+
+        <hr />
+        <dl class="row mb-0 small">
+          <dt class="col-sm-3 text-muted">Assigned to</dt>
+          <dd class="col-sm-9">{{ task.assignee.name }} ({{ task.assignee.username }})</dd>
+          <dt class="col-sm-3 text-muted">Due date</dt>
+          <dd class="col-sm-9">{{ task.dueDate | date: 'dd MMM y' }}</dd>
+          <dt class="col-sm-3 text-muted">Created</dt>
+          <dd class="col-sm-9">{{ task.createdAt | date }}</dd>
+          <dt class="col-sm-3 text-muted">Last updated</dt>
+          <dd class="col-sm-9 mb-0">{{ task.updatedAt | date }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2 class="h5 mb-3">
+      <i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>
+      Comments ({{ comments().length }})
+    </h2>
+
+    @if (comments().length === 0) {
+      <p class="text-muted">No comments yet. Be the first to comment.</p>
+    } @else {
+      <ul class="list-group mb-3">
+        @for (comment of comments(); track comment.id) {
+          <li class="list-group-item">
+            <div class="d-flex justify-content-between align-items-baseline mb-1">
+              <strong>{{ comment.authorName }}</strong>
+              <small class="text-muted">{{ comment.createdAt | date }}</small>
+            </div>
+            <p class="mb-0" style="white-space: pre-line">{{ comment.content }}</p>
+          </li>
+        }
+      </ul>
+    }
+
+    <form [formGroup]="commentForm" (ngSubmit)="addComment()" novalidate>
+      <label for="newComment" class="form-label">Add a comment</label>
+      <textarea
+        id="newComment"
+        class="form-control mb-2"
+        rows="3"
+        formControlName="content"
+        [class.is-invalid]="commentForm.controls.content.invalid && commentForm.controls.content.touched"
+      ></textarea>
+      <div class="invalid-feedback mb-2">A comment is required (max 1000 characters).</div>
+      <button type="submit" class="btn btn-primary" [disabled]="postingComment()">
+        @if (postingComment()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        }
+        Post comment
+      </button>
+    </form>
+  }
+</div>

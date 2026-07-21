@@ -1,0 +1,10 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+
+# Generated / lock files
+package-lock.json
+
+# Angular cache
+.angular/

@@ -1,0 +1,93 @@
+<div class="container py-4" style="max-width: 40rem">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink="/admin/tasks">Tasks</a></li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ isEdit() ? 'Edit task' : 'New task' }}
+      </li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 mb-3">{{ isEdit() ? 'Edit task' : 'Create a new task' }}</h1>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="card">
+    <div class="card-body">
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input
+          type="text"
+          id="title"
+          class="form-control"
+          formControlName="title"
+          [class.is-invalid]="isInvalid('title')"
+        />
+        <div class="invalid-feedback">Title is required (max 150 characters).</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea
+          id="description"
+          class="form-control"
+          rows="4"
+          formControlName="description"
+          [class.is-invalid]="isInvalid('description')"
+        ></textarea>
+        <div class="invalid-feedback">Description must be at most 4000 characters.</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="assignee" class="form-label">Assigned user</label>
+        <select
+          id="assignee"
+          class="form-select"
+          formControlName="assigneeId"
+          [class.is-invalid]="isInvalid('assigneeId')"
+        >
+          <option [ngValue]="null" disabled>Select a user…</option>
+          @for (user of assignees(); track user.id) {
+            <option [ngValue]="user.id">{{ user.name }} ({{ user.username }})</option>
+          }
+        </select>
+        <div class="invalid-feedback">An assignee is required.</div>
+        <div class="form-text">Only active users can be assigned tasks.</div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="status" class="form-label">Status</label>
+          <select id="status" class="form-select" formControlName="status">
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ statusLabels[status] }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="dueDate" class="form-label">Due date</label>
+          <input
+            type="date"
+            id="dueDate"
+            class="form-control"
+            formControlName="dueDate"
+            [class.is-invalid]="isInvalid('dueDate')"
+          />
+          <div class="invalid-feedback">A due date is required.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a routerLink="/admin/tasks" class="btn btn-outline-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        }
+        {{ isEdit() ? 'Save changes' : 'Create task' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,13 @@
+package com.taskmanagement.entity;
+
+public enum ActivityAction {
+	LOGIN,
+	LOGOUT,
+	TASK_CREATED,
+	TASK_UPDATED,
+	TASK_STATUS_UPDATED,
+	TASK_DELETED,
+	USER_CREATED,
+	USER_UPDATED,
+	USER_DEACTIVATED
+}

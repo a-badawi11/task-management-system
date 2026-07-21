@@ -1,0 +1,132 @@
+<div class="container py-4">
+  <h1 class="h3 mb-3">Dashboard</h1>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
+
+  @if (stats(); as stats) {
+    <div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+      <div class="col">
+        <a routerLink="/admin/users" class="card h-100 text-decoration-none">
+          <div class="card-body">
+            <div class="text-muted small">Total users</div>
+            <div class="fs-2 fw-semibold text-body">{{ stats.totalUsers }}</div>
+          </div>
+        </a>
+      </div>
+      <div class="col">
+        <a routerLink="/admin/tasks" class="card h-100 text-decoration-none">
+          <div class="card-body">
+            <div class="text-muted small">Total tasks</div>
+            <div class="fs-2 fw-semibold text-body">{{ stats.totalTasks }}</div>
+          </div>
+        </a>
+      </div>
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="text-muted small">
+              <i class="bi bi-check-circle text-success me-1" aria-hidden="true"></i>Completed
+            </div>
+            <div class="fs-2 fw-semibold text-body">{{ stats.completedTasks }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="text-muted small">
+              <i class="bi bi-hourglass-split text-warning me-1" aria-hidden="true"></i>Pending
+            </div>
+            <div class="fs-2 fw-semibold text-body">{{ stats.pendingTasks }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h6 text-muted mb-3">Completed vs pending</h2>
+        @if (stats.totalTasks === 0) {
+          <p class="text-muted mb-0">No tasks yet.</p>
+        } @else {
+          <div
+            class="progress-stacked mb-2"
+            style="height: 1.25rem"
+            role="img"
+            [attr.aria-label]="
+              stats.completedTasks +
+              ' completed, ' +
+              stats.inProgressTasks +
+              ' in progress, ' +
+              stats.pendingTasks +
+              ' pending of ' +
+              stats.totalTasks +
+              ' tasks'
+            "
+          >
+            <div class="progress" [style.width.%]="taskShare().completed" style="height: 1.25rem">
+              <div class="progress-bar bg-success"></div>
+            </div>
+            <div class="progress" [style.width.%]="taskShare().inProgress" style="height: 1.25rem">
+              <div class="progress-bar bg-info"></div>
+            </div>
+            <div class="progress" [style.width.%]="taskShare().pending" style="height: 1.25rem">
+              <div class="progress-bar bg-warning"></div>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-3 small">
+            <span>
+              <i class="bi bi-square-fill text-success me-1" aria-hidden="true"></i>
+              Completed: {{ stats.completedTasks }}
+            </span>
+            <span>
+              <i class="bi bi-square-fill text-info me-1" aria-hidden="true"></i>
+              In progress: {{ stats.inProgressTasks }}
+            </span>
+            <span>
+              <i class="bi bi-square-fill text-warning me-1" aria-hidden="true"></i>
+              Pending: {{ stats.pendingTasks }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header d-flex align-items-center">
+      <i class="bi bi-clock-history me-2" aria-hidden="true"></i>
+      <span class="fw-semibold">Activity log</span>
+    </div>
+    @if (logs().length === 0) {
+      <div class="card-body text-muted">No activity recorded yet.</div>
+    } @else {
+      <div class="table-responsive" style="max-height: 26rem; overflow-y: auto">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Who</th>
+              <th scope="col">Action</th>
+              <th scope="col">Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logs(); track log.id) {
+              <tr>
+                <td class="text-nowrap text-muted">{{ log.createdAt | date }}</td>
+                <td class="text-nowrap">{{ log.actorName }}</td>
+                <td>
+                  <span class="badge text-bg-light border">{{ log.action }}</span>
+                </td>
+                <td>{{ log.detail }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

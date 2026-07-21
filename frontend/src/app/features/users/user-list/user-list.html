@@ -1,0 +1,111 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Users</h1>
+    <a routerLink="/admin/users/new" class="btn btn-primary">
+      <i class="bi bi-person-plus me-1" aria-hidden="true"></i>New User
+    </a>
+  </div>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
+
+  <form [formGroup]="filters" class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+      <label class="visually-hidden" for="search">Search</label>
+      <input
+        type="search"
+        id="search"
+        class="form-control"
+        placeholder="Search by name or username…"
+        formControlName="search"
+      />
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="visually-hidden" for="roleFilter">Role</label>
+      <select id="roleFilter" class="form-select" formControlName="role">
+        <option value="">All roles</option>
+        <option value="ADMIN">Admin</option>
+        <option value="USER">User</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="visually-hidden" for="statusFilter">Status</label>
+      <select id="statusFilter" class="form-select" formControlName="status">
+        <option value="">All statuses</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading…</span>
+      </div>
+    </div>
+  } @else if (users().length === 0) {
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-people fs-1 d-block mb-2" aria-hidden="true"></i>
+      No users match the current filters.
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Username</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ user.username }}</td>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="badge" [class]="user.role === 'ADMIN' ? 'text-bg-dark' : 'text-bg-secondary'">
+                  {{ user.role === 'ADMIN' ? 'Admin' : 'User' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [class]="user.active ? 'text-bg-success' : 'text-bg-secondary'">
+                  <i
+                    class="bi me-1"
+                    [class]="user.active ? 'bi-check-circle' : 'bi-slash-circle'"
+                    aria-hidden="true"
+                  ></i
+                  >{{ user.active ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <a
+                  [routerLink]="['/admin/users', user.id, 'edit']"
+                  class="btn btn-sm btn-outline-secondary me-1"
+                  [attr.aria-label]="'Edit ' + user.name"
+                >
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [disabled]="!user.active || isSelf(user)"
+                  [attr.aria-label]="'Deactivate ' + user.name"
+                  (click)="deactivate(user)"
+                >
+                  <i class="bi bi-person-x" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

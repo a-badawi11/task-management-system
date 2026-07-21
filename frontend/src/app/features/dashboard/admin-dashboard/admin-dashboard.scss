@@ -1,0 +1,5 @@
+// 2px surface gap between stacked progress segments so adjacent fills
+// never touch (mark-spec spacer).
+.progress-stacked {
+  gap: 2px;
+}
